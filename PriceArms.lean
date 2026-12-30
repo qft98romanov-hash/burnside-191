@@ -16,13 +16,15 @@ open FreeGroup (invRev)
 variable {m n k i j q p : ℕ} {T : TowerFull m n 10 0 (k : ℕ∞)} {hn : 1 ≤ n}
     {A B L P Q Z R X W D E J K a b U V H M Y G : Wd m} {I : Span}
 
-/-- The old width does not exceed the width after the turn. -/
+/-- Measure the excess relative to 191 periods. For an odd exponent
+`n = 191 + 2 * δ`, translating the origin by `δ` absorbs the additional
+`2 * δ` periods in the width comparison. -/
 def LeftExcess (T : TowerFull m n 10 0 (k : ℕ∞)) (F R a S H B : Wd m) (α : ℕ) : Prop :=
   ∃ X Y L' d₁ d₂ d₃ V e₁ e₂ e₃ R' P Q : Wd m,
     ((setData T (withRoots T)).toTower.ctxS (k+1) 10).Type2 F R (invRev S) L' d₁ d₂ d₃ V e₁ e₂ e₃ R' ∧
     L'++d₃=X++P ∧ e₃++R'=Q++Y ∧
     ((setData T (withRoots T)).toTower.ctxS (k+1) 10).MaxOcc X (P++V++Q) Y ∧
-    2*H.length+B.length+d₂.length ≤ n*a.length+P.length+2*α*a.length
+    2*H.length+B.length+d₂.length ≤ 191*a.length+P.length+2*α*a.length
 
 /-- For the first product the origin is translated by `α` complete periods.
 If the short window misses, the end cut carries an additional nine periods. -/
@@ -90,8 +92,8 @@ private theorem credit_bounds {h g d P Q u B D s w e : ℕ}
   have := Nat.mul_le_mul_right p hk
   omega
 
-set_option maxHeartbeats 3000000 in
-theorem credit_side [Splice6 T] (mix : Mix T) {I' : Span} {s e w : ℕ} (lb : 191 ≤ n)
+set_option maxHeartbeats 8000000 in
+theorem credit_side [Splice6 T] (mix : Mix T) {I' : Span} {s e w : ℕ} (lb : 191 ≤ n) (odd : n%2=1)
     (h : Square.Side T (withRoots T) p A Y I I')
     (last : L.length ≤ I.stop) (small : 2*I.width ≤ (n+28)*p)
     (eqS : L.length = I.start+s) (cap : w ≤ s+31*p)
@@ -219,15 +221,32 @@ theorem credit_side [Splice6 T] (mix : Mix T) {I' : Span} {s e w : ℕ} (lb : 19
     simp only [List.length_append] at su
     have found : H++invRev B++U++E' <+: (List.replicate n a).flatten := by rwa [eu]
     apply nearPay t found (by omega) (by omega) rb' lt re lo up bsize
-    have extra (α : ℕ) (price : H.length ≤ P.length+W.length+Q.length+2*α*a.length) :
+    let δ := (n-191)/2
+    have splitN : n = 191 + 2*δ := by unfold δ; omega
+    have lenN : n*a.length = 191*a.length + 2*(δ*a.length) := by
+      calc
+        n*a.length = (191+2*δ)*a.length := congrArg (fun z => z*a.length) splitN
+        _ = _ := by rw [Nat.add_mul,Nat.mul_assoc]
+    have extra (α : ℕ) (price : H.length + 2*(δ*a.length) ≤ P.length+W.length+Q.length+2*(α*a.length)) :
         LeftExcess T F R a S H (invRev B) α := by
       refine ⟨X,V,L',d₁,d₂,d₃,W,e₁,e₂,e₃,R',P,Q,cut,hp,hq,hm,?_⟩
+      rw [Nat.mul_assoc 2 α]
       omega
+    have moved : (6+δ)*a.length=6*a.length+δ*a.length := Nat.add_mul ..
     rcases zone with high|expands|bad
-    · exact .inl ⟨6,by omega,.inr (extra 6 (by omega))⟩
-    · by_cases early : E'.length<9*a.length
-      · exact .inl ⟨0,by omega,.inr (extra 0 (by omega))⟩
-      exact .inr ⟨by omega,.inr (.inr (extra 0 (by omega)))⟩
+    · exact .inl ⟨6+δ,by omega,.inr (extra (6+δ) (by omega))⟩
+    · by_cases atBase : δ=0
+      · have z : δ*a.length = 0 := by rw [atBase, Nat.zero_mul]
+        by_cases early : E'.length<9*a.length
+        · exact .inl ⟨0,by omega,.inr (extra 0 (by omega))⟩
+        exact .inr ⟨by omega,.inr (.inr (extra 0 (by omega)))⟩
+      have step : a.length ≤ δ*a.length := by
+        simpa using Nat.mul_le_mul_right a.length (show 1 ≤ δ by omega)
+      exact .inl ⟨δ,by omega,.inr (extra δ (by omega))⟩
+    by_cases higher : 193 ≤ n
+    · have lower193 := Nat.mul_le_mul_right a.length higher
+      have guardLength := (tight gt).2.2
+      exact .inl ⟨2,by omega,.inl (by omega)⟩
     by_cases early : E'.length<9*a.length
     · exact .inl ⟨1,by omega,.inl (by omega)⟩
     by_cases big : 10*a.length < U.length
@@ -488,7 +507,7 @@ theorem old_charge [Splice6 T] [Burnside253.Paths.Hub.Stable T] (mix : Mix T) (l
   have side := (g.next hj (x:=zero) rfl).side
   rw [g.start] at side
   rw [←hp,←eqJ] at side cost
-  exact credit_side mix lb side hi bound (by omega) cap (by omega) (by omega) cost nearPay cover guard
+  exact credit_side mix lb (Burnside253.Paths.Hub.Stable.ho (T:=T)) side hi bound (by omega) cap (by omega) (by omega) cost nearPay cover guard
 
 end Burnside253.Paths.WindowTurn
 end

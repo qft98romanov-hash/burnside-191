@@ -1684,7 +1684,7 @@ open BurnsideOdd Paths.Hub
 theorem at191_of_step (remaining : ReducedStep 191) :
     Infinite (FreeGroup (Fin 2) ⧸ Subgroup.normalClosure
       {g : FreeGroup (Fin 2) | ∃ x, g = x ^ 191}) :=
-  via_residue (by decide) (by decide) rfl remaining
+  via_residue (by decide) (by decide) remaining
     (fun j _ hs => product_fast (by decide) (by decide) hs (Nat.succ_pos j))
 
 #print axioms at191_of_step

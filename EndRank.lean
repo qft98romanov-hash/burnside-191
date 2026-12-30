@@ -40,7 +40,7 @@ private theorem old_period_small (hn : 1 ≤ n) (ha : NewFree T a)
 /-- Once the original period contains an old mark, an overlap excess
 greater than one period can only occur on a single old line.
 In the dense case this line has period less than one thirty-sixth. -/
-theorem terminal_margin [Stable T] [Splice6 T] (mix : Mix T') (hn : n=191)
+theorem terminal_margin [Stable T] [Splice6 T] (mix : Mix T')
     (sel : Selection.UpTo T k)
     (can : T'.Can (k+1) = fixedWords T)
     (rels : ∀ j, j ≤ k+1 → T'.Rel j = (setData T (withRoots T)).Rel j)
@@ -56,7 +56,7 @@ theorem terminal_margin [Stable T] [Splice6 T] (mix : Mix T') (hn : n=191)
   swap
   · omega
   obtain ⟨X,Y,L',d₁,d₂,d₃,V,e₁,e₂,e₃,R',P,Q,cut,hp,hq,hm,bad⟩ := alt.resolve_left high.not_ge
-  rw [hn] at bad
+  have lb := Stable.lb (T:=T)
   obtain ⟨Z,za,hit⟩ := r.root.short r.pos
   rw [can] at za
   have gate := dense_visible (by omega) na za hit (fun h => thick (quiet_to37 h)) 0
@@ -233,7 +233,7 @@ def NoHush (T : TowerFull m n 10 0 (k : ℕ∞)) (one : 1 ≤ n) : Prop :=
       P.length < I.start → I.stop < P.length+111*a.length → False) → False
 
 set_option maxHeartbeats 1400000 in
-theorem narrow_rank {α : ℕ} [Stable T] [Splice6 T] (mix : Mix T) (lb : 191 ≤ n) (odd : n%2=1) (hn : n=191)
+theorem narrow_rank {α : ℕ} [Stable T] [Splice6 T] (mix : Mix T) (lb : 191 ≤ n) (odd : n%2=1)
     (sel : Selection.UpTo T k) (pos : 0<k)
     (can : T'.Can (k+1) = fixedWords T)
     (rels : ∀ j, j ≤ k+1 → T'.Rel j = (setData T (withRoots T)).Rel j)
@@ -276,7 +276,7 @@ theorem narrow_rank {α : ℕ} [Stable T] [Splice6 T] (mix : Mix T) (lb : 191 �
   · exact .inl (by omega)
   · exact .inr (.inr ⟨by omega,opp⟩)
   obtain ⟨X',Y',L',d₁,d₂,d₃,V',e₁,e₂,e₃,R'',P',Q',cut,hp,hq,hm,bad⟩ := excess
-  rw [hn,Nat.mul_assoc] at bad
+  rw [Nat.mul_assoc] at bad
   have nextMix : Mix T' := mix.promote lb odd sel pos can rels
   obtain ⟨c,hc,read,small⟩ := old_line_excess lb sel can rels nextMix
     r cut hp hq hm (by omega) w ri lo hi
@@ -286,7 +286,7 @@ theorem narrow_rank {α : ℕ} [Stable T] [Splice6 T] (mix : Mix T) (lb : 191 �
 
 set_option maxHeartbeats 1400000 in
 theorem terminal_rank [Stable T] [ForkActive T] [Splice6 T] (mix : Mix T)
-    (lb : 191 ≤ n) (odd : n%2=1) (hn : n=191)
+    (lb : 191 ≤ n) (odd : n%2=1)
     (sel : Selection.UpTo T k) (pos : 0 < k)
     (can : T'.Can (k+1) = fixedWords T)
     (rels : ∀ j, j ≤ k+1 → T'.Rel j = (setData T (withRoots T)).Rel j)
@@ -306,7 +306,7 @@ theorem terminal_rank [Stable T] [ForkActive T] [Splice6 T] (mix : Mix T)
   have ha : NewFree T a := ⟨r.root.prim,r.root.red,fun j hj => by
     rw [←rels j hj];exact r.root.fresh j hj⟩
   have nextMix : Mix T' := mix.promote lb odd sel pos can rels
-  obtain ⟨early,enough⟩ := terminal_margin (B:=B) nextMix hn sel can rels r thick
+  obtain ⟨early,enough⟩ := terminal_margin (B:=B) nextMix sel can rels r thick
     (by omega) (alt.imp_right (fun e => e.resolve_left size.not_gt))
   obtain ⟨X,Z,D,A,G,P,Q,x,z,val,left,right,w,front,room⟩ :=
     inserted_product lb odd sel pos can rels 2 0 r ((List.prefix_append _ E).trans sub)

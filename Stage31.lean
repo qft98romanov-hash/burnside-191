@@ -400,7 +400,7 @@ private theorem seed_first {U : TowerFull m n 10 0 ((1 : ℕ) : ℕ∞)} (hn : 1
 
 /-- At the first level the very same normal forms can be built with
 parameter five.  This proves the required prefix statement directly. -/
-theorem NearPay.seed {U : TowerFull m n 10 0 ((1 : ℕ) : ℕ∞)} (hn : 191 ≤ n) (ho : n%2=1) (eqn : n=191)
+theorem NearPay.seed {U : TowerFull m n 10 0 ((1 : ℕ) : ℕ∞)} (hn : 191 ≤ n) (ho : n%2=1)
     (hs : U.toTower.RelSpecUpTo 1) (_mix : Mix U)
     (fix : ∀ W, U.can 1 W = can1 n W) (nf : ∀ W, W ∈ U.Can 1 ↔ NF n W) : NearPay U := by
   intro F H R a S W b B E r full first last hb lt recov wide cap ss zone
@@ -412,7 +412,7 @@ theorem NearPay.seed {U : TowerFull m n 10 0 ((1 : ℕ) : ℕ∞)} (hn : 191 ≤
       rcases price with early | ⟨X,Y,L',d₁,d₂,d₃,V,e₁,e₂,e₃,R',P,Q,cut,hp,hq,hm,bad⟩
       · omega
       have ox := (r.margins8 _mix (by omega) rfl cut hp hq hm).1
-      rw [eqn,Nat.mul_assoc] at bad
+      rw [Nat.mul_assoc] at bad
       omega
     apply recov.exactArm.simple.restored_five r part short hb lt
     intro G X J K Z fx gx xx yy no
@@ -912,8 +912,8 @@ def CapRoom (T : TowerFull m n 10 0 (k : ℕ∞))
     (92*a.length+α*a.length < H.length ∧ 100*a.length+α*a.length < H.length+B.length ∧
       LeftExcess T' F R a S H B α)
 
-/-- The data are translated by zero, one or six complete periods
-before the preceding rank is invoked. -/
+/-- The translation by α complete periods may depend on the exponent.
+The preceding rank is invoked with the translated bounds. -/
 def Remainder (T : TowerFull m n 10 0 (k : ℕ∞))
     (T' : TowerFull m n 10 0 ((k+1 : ℕ) : ℕ∞)) : Prop :=
   (∀ {F H R a S U b B : Wd m} {α : ℕ},
@@ -935,11 +935,13 @@ def Remainder (T : TowerFull m n 10 0 (k : ℕ∞))
     (H.length ≤ 93*a.length ∨ 10*a.length < U.length ∨ LeftExcess T' F R a S H B 0) → False)
 
 set_option maxHeartbeats 1800000 in
-theorem NearPay.step [Stable T] [Splice6 T] [ForkActive T] (mix : Mix T') (hn : n=191)
+theorem NearPay.step [Stable T] [Splice6 T] [ForkActive T] (mix : Mix T')
     (sel : Selection.UpTo T k) (pos : 0<k)
     (can : T'.Can (k+1) = fixedWords T)
     (rels : ∀ j, j ≤ k+1 → T'.Rel j = (setData T (withRoots T)).Rel j)
     (res : Remainder T T') : NearPay T' := by
+  have lb := Stable.lb (T:=T)
+  have odd := Stable.ho (T:=T)
   intro F H R a S U b B E r full first last hb lt arm wide cap ss zone
   rcases zone with ⟨α,large,price⟩|⟨room,alt⟩
   swap
@@ -966,7 +968,7 @@ theorem NearPay.step [Stable T] [Splice6 T] [ForkActive T] (mix : Mix T') (hn : 
   have left := price.resolve_left early
   have remember := left
   obtain ⟨X,Y,L',d₁,d₂,d₃,V,e₁,e₂,e₃,R',P,Q,cut,hp,hq,hm,bad⟩ := left
-  rw [hn,Nat.mul_assoc] at bad
+  rw [Nat.mul_assoc] at bad
   have ox := (r.margins8 mix (by omega) rfl cut hp hq hm).1
   have big : 10*a.length < U.length := by
     by_contra! fail

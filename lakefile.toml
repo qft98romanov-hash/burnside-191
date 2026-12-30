@@ -1,6 +1,6 @@
 name = "burnside_odd"
-version = "0.31.0"
-description = "A Lean 4 proof that the free Burnside group B(m, n) is infinite for every rank m ≥ 2 and every positive exponent n divisible by 191."
+version = "0.32.0"
+description = "A Lean 4 proof that the free Burnside group B(m, n) is infinite for every rank m ≥ 2 and every odd exponent n ≥ 191."
 license = "GPL-3.0-only"
 defaultTargets = ["Burnside253"]
 

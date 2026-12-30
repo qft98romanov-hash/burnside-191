@@ -196,7 +196,7 @@ open Burnside253.Step (withRoots)
 open Decided (fixedWords)
 variable {m n k : ℕ} {T : TowerFull m n 10 0 (k : ℕ∞)}
 
-theorem residue_seed (lb : 191 ≤ n) (ho : n%2=1) (eqn : n=191) :
+theorem residue_seed (lb : 191 ≤ n) (ho : n%2=1) :
     ∃ U : TowerFull 2 n 10 0 ((1 : ℕ) : ℕ∞), Selection.UpTo U 1 ∧ Mix U ∧ Splice6 U ∧ NearPay U := by
   have hn : 3 ≤ n := by omega
   obtain ⟨U,hs,_,_,fix,nf⟩ := First.initial (m := 2) hn ho (by decide : 5 ≤ 10) _
@@ -231,7 +231,7 @@ theorem residue_seed (lb : 191 ≤ n) (ho : n%2=1) (eqn : n=191) :
       (sub.trans (show a <:+: (List.replicate 2 a).flatten by
         have s:= S41.pow_prefix_pow a (by decide : 1 ≤ 2)
         rw [S41.pow_one] at s;exact s.isInfix)) ne
-  refine ⟨mix,?_,NearPay.seed lb ho eqn hs mix fix nf⟩
+  refine ⟨mix,?_,NearPay.seed lb ho hs mix fix nf⟩
   constructor
   intro a Z L R P Q pa ca fresh _ _ x y
   rcases run_or_break (FreeGroup.IsReduced.infix ca List.infix_append_left)
@@ -264,11 +264,11 @@ def ReducedStep (n : ℕ) : Prop :=
     (∀ i, i ≤ j+1+1 → T'.Rel i = (setData T (withRoots T)).Rel i) →
     Remainder T T'
 
-theorem via_residue (lb : 191 ≤ n) (ho : n%2=1) (hn : n=191) (res : ReducedStep n)
+theorem via_residue (lb : 191 ≤ n) (ho : n%2=1) (res : ReducedStep n)
     (prod : ∀ (j : ℕ) (T : TowerFull 2 n 10 0 ((j+1 : ℕ) : ℕ∞)),
       Selection.UpTo T (j+1) → Mix T → Splice6 T → NearPay T → IH10At lb T) :
     Infinite (Burnside 2 n) := by
-  obtain ⟨U,h,hu⟩ := residue_seed (by omega) ho hn
+  obtain ⟨U,h,hu⟩ := residue_seed (by omega) ho
   have par : Step.Parameters n ((n+83)/2) ((n-83)/2) := by constructor <;> omega
   refine infinite_of_next par (fun _ T => Mix T ∧ Splice6 T ∧ NearPay T) ⟨U,h,hu⟩ ?_
   intro j u
@@ -295,7 +295,7 @@ theorem via_residue (lb : 191 ≤ n) (ho : n%2=1) (hn : n=191) (res : ReducedSte
   refine ⟨D,inp,hmix.promote lb ho hs (by omega) can rels,six.promote lb ho hs (by omega) can rels,?_⟩
   letI : ForkActive u.1 := ⟨fork⟩
   intro F H R a S U b B E r full first last hb lt arm wide cap ss zone
-  exact NearPay.step (hmix.promote lb ho hs (by omega) can rels) hn hs (by omega) can rels
+  exact NearPay.step (hmix.promote lb ho hs (by omega) can rels) hs (by omega) can rels
     (res j u.1 (Step.finish par u.1 hs D inp) hs hmix six fork can rels) r full first last hb lt arm wide cap ss zone
 
 #print axioms via_residue

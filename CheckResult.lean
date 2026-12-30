@@ -2,27 +2,44 @@
 module
 import Burnside253
 
-/-- State the result directly in terms of the free group and the normal
-closure of the set of all 191st powers. -/
+/-- Check the quantified theorem without the project's group abbreviation. -/
+example (m n : ℕ) (hm : 2 ≤ m) (hn : 191 ≤ n) (ho : Odd n) :
+    Infinite (FreeGroup (Fin m) ⧸ Subgroup.normalClosure
+      {g : FreeGroup (Fin m) | ∃ x, g = x ^ n}) :=
+  Burnside253.infinite_odd m n hm hn ho
+
+/-- An equivalent formulation using the image of the power map. -/
+example (m n : ℕ) (hm : 2 ≤ m) (hn : 191 ≤ n) (ho : n % 2 = 1) :
+    Infinite (FreeGroup (Fin m) ⧸ Subgroup.normalClosure
+      (Set.range fun x : FreeGroup (Fin m) => x ^ n)) := by
+  have powers : (Set.range fun x : FreeGroup (Fin m) => x ^ n) =
+      {g : FreeGroup (Fin m) | ∃ x, g = x ^ n} := by
+    ext g
+    exact exists_congr fun x => eq_comm
+  rw [powers]
+  exact Burnside253.infinite_odd m n hm hn ⟨n/2, by omega⟩
+
+/-- The two exponents between 195 and 201, in every rank at least two. -/
 example (m : ℕ) (hm : 2 ≤ m) :
     Infinite (FreeGroup (Fin m) ⧸ Subgroup.normalClosure
-      {g : FreeGroup (Fin m) | ∃ x, g = x ^ 191}) :=
-  Burnside253.infinite_rank191 m hm
+      {g : FreeGroup (Fin m) | ∃ x, g = x ^ 197}) :=
+  Burnside253.infinite_rank197 m hm
 
-#check Burnside253.infinite_rank191
-#print axioms Burnside253.infinite_rank191
-
-/-- Every positive multiple of 191 also gives an infinite quotient. -/
-example (m n : ℕ) (hm : 2 ≤ m) (hd : 191 ∣ n) :
+example (m : ℕ) (hm : 2 ≤ m) :
     Infinite (FreeGroup (Fin m) ⧸ Subgroup.normalClosure
-      {g : FreeGroup (Fin m) | ∃ x, g = x ^ n}) := by
-  let _ : Nontrivial (Fin m) :=
-    ⟨⟨⟨0, by omega⟩, ⟨1, by omega⟩, fun h => Nat.zero_ne_one (congrArg Fin.val h)⟩⟩
-  exact Burnside253.infinite_multiples191 (Fin m) n hd
+      {g : FreeGroup (Fin m) | ∃ x, g = x ^ 199}) :=
+  Burnside253.infinite_rank199 m hm
 
-#check Burnside253.infinite_multiples191
-#print axioms Burnside253.infinite_multiples191
-#print axioms Burnside253.Binary.ball191
-#print axioms Burnside253.Direct.power73
-#print axioms Burnside253.Direct.normal191
-#print axioms Burnside253.Direct.reduced191
+#check Burnside253.infinite_odd
+#check Burnside253.infinite_all_ranks
+#check Burnside253.infinite_rank197
+#check Burnside253.infinite_rank199
+#print axioms Burnside253.infinite_odd
+#print axioms Burnside253.infinite_all_ranks
+#print axioms Burnside253.infinite_rank191
+#print axioms Burnside253.infinite_rank193
+#print axioms Burnside253.infinite_rank195
+#print axioms Burnside253.infinite_rank197
+#print axioms Burnside253.infinite_rank199
+#print axioms Burnside253.Binary.direct_odd
+#print axioms Burnside253.Binary.ball_odd
