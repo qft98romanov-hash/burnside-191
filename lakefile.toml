@@ -1,0 +1,32 @@
+name = "burnside_odd"
+version = "0.31.0"
+description = "A Lean 4 proof that the free Burnside group B(m, n) is infinite for every rank m ≥ 2 and every positive exponent n divisible by 191."
+license = "GPL-3.0-only"
+defaultTargets = ["Burnside253"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+# Mathlib v4.35.0 (Lean v4.35.0, see lean-toolchain).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Burnside253"
+roots = [
+  "Foundations", "CyclicBase", "Cyclic", "Stage01", "Stage02", "Stage03",
+  "Stage04", "Stage05", "Stage06", "Stage07", "Stage08", "Stage09",
+  "Stage10", "Stage11", "Stage12", "Stage13", "Stage14", "Stage15",
+  "Stage16", "Stage17", "Stage18", "Stage19", "Stage20", "Stage21",
+  "Stage22", "Stage23", "Stage24", "Stage25", "Stage27", "Stage28",
+  "PriceArms", "CreditArms", "Stage29", "EarlyForms", "EarlyCredit", "LateBand",
+  "Stage26", "Stage30", "Stage31", "Stage32", "Stage33", "Stage34",
+  "Stage35", "Stage36", "Stage37", "Stage38", "Stage39", "Stage40",
+  "Stage41", "QuietBlocks", "Stage42", "Stage43", "Stage44", "Stage45",
+  "CapNine", "Stage46", "Stage47", "Stage48", "Stage49", "DenseEnds",
+  "Terminal", "EndRank", "Burnside253"
+]
